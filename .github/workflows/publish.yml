@@ -1,4 +1,3 @@
-
 name: Publish Soda Shop Simulator
 
 on:
@@ -13,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get project files
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Install Rojo
@@ -23,8 +22,9 @@ jobs:
 
       - name: Build Roblox place
         run: |
-          rojo build default.project.json --output game.rbxlx
-          test -s game.rbxlx
+          cd Soda_Shop_Simulator
+          rojo build default.project.json --output ../game.rbxlx
+          test -s ../game.rbxlx
 
       - name: Publish to Roblox
         env:
@@ -32,13 +32,6 @@ jobs:
           ROBLOX_UNIVERSE_ID: ${{ secrets.ROBLOX_UNIVERSE_ID }}
           ROBLOX_PLACE_ID: ${{ secrets.ROBLOX_PLACE_ID }}
         run: |
-          if [ -z "$ROBLOX_API_KEY" ] || \
-             [ -z "$ROBLOX_UNIVERSE_ID" ] || \
-             [ -z "$ROBLOX_PLACE_ID" ]; then
-            echo "Missing GitHub repository secrets."
-            exit 1
-          fi
-
           curl --fail-with-body --silent --show-error \
             --request POST \
             "https://apis.roblox.com/universes/v1/${ROBLOX_UNIVERSE_ID}/places/${ROBLOX_PLACE_ID}/versions?versionType=Published" \
